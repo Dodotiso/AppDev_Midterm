@@ -1,67 +1,251 @@
-import { useState } from 'react';
-import { Alert, Text, View } from 'react-native';
-
-import CustomButton from '../../components/CustomButton';
-import CustomTextInput from '../../components/CustomTextInput';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  SafeAreaView,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useDispatch, useSelector } from 'react-redux';
+import { ROUTES } from '../../utils';
+import { userLogin } from '../../app/reducers/auth';
+
+const COLORS = {
+  primary: '#c45114',
+  secondary: '#f97316',
+  background: '#f5f6fa',
+  card: '#ffffff',
+  input: '#f1f5f9',
+  textDark: '#1e293b',
+  textLight: '#ffffff',
+  border: '#e2e8f0',
+  error: '#ef4444',
+};
 
 const Login = () => {
-  // GETTER //SETTER
-  const [emailAdd, setEmailAdd] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
-  const navigation = useNavigation()
+  const navigation = useNavigation();
+  const dispatch = useDispatch();
 
-  //   useEffect(() => {}, [emailAdd, password]);
+  const { isLoading, isError } = useSelector(state => state.auth);
+
+  const handleLogin = () => {
+    if (username === '' || password === '') return;
+
+    dispatch(
+      userLogin({
+        username,
+        password,
+      })
+    );
+  };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-      <Text style={{ color: 'black' }}>{emailAdd}</Text>
-      <Text style={{ color: 'black' }}>{password}</Text>
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        style={styles.container}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
 
-      <CustomTextInput
-        label={'Email Address'}
-        placeholder={'Email Address'}
-        value={val => setEmailAdd(val)}
-        containerStyle={{
-          width: '100%',
-        }}
-        labelStyle={{
-          fontSize: 20,
-          fontWeight: '500',
-        }}
-        textStyle={{
-          fontSize: 20,
-        }}
-      />
+          {/* HEADER */}
+          <View style={styles.header}>
+            <Text style={styles.title}>Welcome Back!</Text>
+            <Text style={styles.subtitle}>Sign in to continue</Text>
+          </View>
 
-      <CustomTextInput
-        label={'Password'}
-        placeholder={'Password'}
-        value={val => setPassword(val)}
-        containerStyle={{
-          width: '100%',
-        }}
-        labelStyle={{
-          fontSize: 20,
-          fontWeight: '500',
-        }}
-        textStyle={{
-          fontSize: 20,
-        }}
-      />
+          {/* LOGIN CARD */}
+          <View style={styles.card}>
 
-      <CustomButton label={'LOGIN'} onPress={() => {
-        if (emailAdd) Alert.alert("Incorrect Credentials", "Please try again!");
+            <Text style={styles.cardTitle}>Login</Text>
 
+            {/* USERNAME */}
+            <View style={styles.inputWrapper}>
+              <Text style={styles.label}>Username</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Enter username"
+                value={username}
+                onChangeText={setUsername}
+                autoCapitalize="none"
+              />
+            </View>
 
-        
+            {/* PASSWORD */}
+            <View style={styles.inputWrapper}>
+              <Text style={styles.label}>Password</Text>
+              <TextInput
+                style={[styles.input, isError && styles.inputError]}
+                placeholder="Enter password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+              />
+            </View>
 
+            {isError && (
+              <Text style={styles.errorText}>Login failed. Check your credentials.</Text>
+            )}
 
+            {/* LOGIN BUTTON */}
+            <TouchableOpacity
+              style={styles.button}
+              onPress={handleLogin}
+              disabled={isLoading}
+            >
+              <Text style={styles.buttonText}>
+                {isLoading ? 'Signing in...' : 'Login'}
+              </Text>
+            </TouchableOpacity>
 
-      }} />
-    </View>
+            {/* REGISTER */}
+            <View style={styles.footerRow}>
+              <Text style={styles.footerText}>Don't have an account?</Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate(ROUTES.REGISTER)}
+              >
+                <Text style={styles.footerLink}> Register</Text>
+              </TouchableOpacity>
+            </View>
+
+          </View>
+
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
+
+const styles = StyleSheet.create({
+
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.primary,
+  },
+
+  container: {
+    flex: 1,
+  },
+
+  scroll: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 25,
+    paddingVertical: 40,
+  },
+
+  /* HEADER */
+  header: {
+    marginBottom: 30,
+    alignItems: 'center',
+  },
+
+  title: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: COLORS.textLight,
+  },
+
+  subtitle: {
+    fontSize: 16,
+    color: '#fde3d4',
+    marginTop: 5,
+  },
+
+  /* CARD */
+  card: {
+    backgroundColor: COLORS.card,
+    borderRadius: 20,
+    padding: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+
+  cardTitle: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: COLORS.primary,
+    marginBottom: 20,
+  },
+
+  inputWrapper: {
+    marginBottom: 18,
+  },
+
+  label: {
+    fontSize: 14,
+    color: '#475569',
+    marginBottom: 6,
+  },
+
+  input: {
+    backgroundColor: COLORS.input,
+    borderRadius: 12,
+    height: 50,
+    paddingHorizontal: 15,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+
+  inputError: {
+    borderColor: COLORS.error,
+  },
+
+  errorText: {
+    color: COLORS.error,
+    fontSize: 12,
+    fontStyle: 'italic',
+    marginBottom: 10,
+  },
+
+  button: {
+    backgroundColor: COLORS.primary,
+    height: 50,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 10,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+
+  buttonText: {
+    color: COLORS.textLight,
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+
+  footerRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 20,
+  },
+
+  footerText: {
+    color: '#64748b',
+    fontSize: 14,
+  },
+
+  footerLink: {
+    color: COLORS.primary,
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+
+});
 
 export default Login;
