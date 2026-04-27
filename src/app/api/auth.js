@@ -22,3 +22,19 @@ export async function authLogin({ username, password }) {
     throw new Error(data.message || 'Login failed');
   }
 }
+
+export async function authRegister({ username, password }) {
+  const response = await fetch(BASE_URL + '/register', {
+    method: 'POST',
+    ...options,
+    body: JSON.stringify({ username, password }),
+  });
+
+  const data = await response.json();
+
+  if (response.ok) {
+    return data;
+  } else {
+    throw new Error(data.message || 'Registration failed');
+  }
+}
