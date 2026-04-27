@@ -4,27 +4,47 @@ import {
   USER_LOGIN_ERROR,
   USER_LOGIN_REQUEST,
   USER_LOGIN_RESET,
+  USER_REGISTER,
+  USER_REGISTER_COMPLETED,
+  USER_REGISTER_ERROR,
+  USER_REGISTER_REQUEST,
+  USER_REGISTER_RESET,
 } from '../actions';
 
 const INITIAL_STATE = {
   data: null,
   isLoading: false,
   isError: false,
+  isSuccess: false,
 };
 
 export default function reducer(state = INITIAL_STATE, action) {
   console.log(action.type);
   switch (action.type) {
+    // LOGIN
     case USER_LOGIN_REQUEST:
-      return { ...state, data: null, isLoading: true, isError: false };
+      return { ...state, data: null, isLoading: true, isError: false, isSuccess: false };
 
     case USER_LOGIN_COMPLETED:
-      return { ...state, data: action.payload, isLoading: false, isError: false };
+      return { ...state, data: action.payload, isLoading: false, isError: false, isSuccess: true };
 
     case USER_LOGIN_ERROR:
-      return { data: null, isLoading: false, isError: true };
+      return { ...state, data: null, isLoading: false, isError: true, isSuccess: false };
 
     case USER_LOGIN_RESET:
+      return INITIAL_STATE;
+
+    // REGISTER
+    case USER_REGISTER_REQUEST:
+      return { ...state, data: null, isLoading: true, isError: false, isSuccess: false };
+
+    case USER_REGISTER_COMPLETED:
+      return { ...state, data: action.payload, isLoading: false, isError: false, isSuccess: true };
+
+    case USER_REGISTER_ERROR:
+      return { ...state, data: null, isLoading: false, isError: true, isSuccess: false };
+
+    case USER_REGISTER_RESET:
       return INITIAL_STATE;
 
     default:
@@ -34,3 +54,6 @@ export default function reducer(state = INITIAL_STATE, action) {
 
 export const userLogin = payload => ({ type: USER_LOGIN, payload });
 export const resetLogin = () => ({ type: USER_LOGIN_RESET });
+
+export const userRegister = payload => ({ type: USER_REGISTER, payload });
+export const resetRegister = () => ({ type: USER_REGISTER_RESET });
