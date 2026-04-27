@@ -31,9 +31,7 @@ const Register = () => {
 
   const navigation = useNavigation();
   const dispatch = useDispatch();
-  const { isLoading, isError, isSuccess } = useSelector(
-    state => state.auth.register,
-  );
+  const { isLoading, isError, isSuccess } = useSelector(state => state.auth);
 
   useEffect(() => {
     if (isSuccess) {
